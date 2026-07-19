@@ -288,3 +288,47 @@ class Outlet():
 			- Off
 			- Flip
 	"""
+	@beartype
+	def __init__(self, name: str, settings: dict) -> None:
+		""" Construct """
+		self.settings = settings
+		self.tiny_tuya = tinytuya.OutletDevice(settings['id'], settings['ip'], settings['key'])
+		self.tiny_tuya.set_version(float(settings['version']))
+		self.name = name
+
+	@beartype
+	def get_status(self) -> dict:
+		"""
+		Get the current status of the outlet.
+		Returns a dictionary with the current status of the outlet.
+		"""
+		return self.tiny_tuya.status()
+
+	@beartype
+	def flip(self) -> None:
+		"""Quickly flip a light on and off"""
+		status = self.tiny_tuya.status()
+		switch_state = status['dps']['1']
+		self.tiny_tuya.set_status(not switch_state)
+
+	@beartype
+	def on_off(self, power: bool) -> None:
+		"""
+		Power on or off a light. Requires:
+			power = boolean value for on (True) or off (False)
+		"""
+		if bool(f"{power}"):
+			self.tiny_tuya.turn_on()
+		else:
+			self.tiny_tuya.turn_off()
+
+	@beartype
+	def set_status(self, control_dictionary: dict) -> None:
+		"""
+		Set the status of a light. Requires:
+			power = boolean value for on (True), off (False), None (Flip)
+		"""
+		if control_dictionary['on_off'] is None:
+			self.flip()
+		else:
+			self.on_off(control_dictionary['on_off'])
